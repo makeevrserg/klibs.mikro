@@ -21,7 +21,7 @@ kotlin {
     wasmJs {
         browser { testTask { enabled = false } }
         nodejs()
-        d8()
+        d8 { testTask { enabled = false } }
     }
     iosArm64()
     iosSimulatorArm64()
@@ -68,8 +68,13 @@ kotlin {
             implementation(libs.h2)
         }
 
-        create("sharedJvmTest") {
+        val nonJsTest = create("nonJsTest") {
             this.dependsOn(commonTest.get())
+            appleTest.get().dependsOn(this)
+        }
+
+        create("sharedJvmTest") {
+            this.dependsOn(nonJsTest)
             androidUnitTest.get().dependsOn(this)
             jvmTest.get().dependsOn(this)
         }
