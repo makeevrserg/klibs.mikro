@@ -68,8 +68,13 @@ kotlin {
             implementation(libs.h2)
         }
 
-        create("sharedJvmTest") {
+        val nonJsTest = create("nonJsTest") {
             this.dependsOn(commonTest.get())
+            appleTest.get().dependsOn(this)
+        }
+
+        create("sharedJvmTest") {
+            this.dependsOn(nonJsTest)
             androidUnitTest.get().dependsOn(this)
             jvmTest.get().dependsOn(this)
         }
