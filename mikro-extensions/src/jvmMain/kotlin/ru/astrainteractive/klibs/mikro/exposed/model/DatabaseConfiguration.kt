@@ -48,7 +48,7 @@ sealed interface DatabaseConfiguration {
     @SerialName("MySql")
     @Serializable
     @Suppress("LongParameterList")
-    class MySql(
+    data class MySql(
         val host: String,
         val port: Int,
         val user: String,

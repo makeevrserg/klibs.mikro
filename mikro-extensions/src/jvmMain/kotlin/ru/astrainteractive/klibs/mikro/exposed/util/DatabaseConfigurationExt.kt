@@ -1,7 +1,12 @@
 package ru.astrainteractive.klibs.mikro.exposed.util
 
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.jetbrains.exposed.v1.core.DatabaseConfig
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
@@ -88,5 +93,39 @@ fun DatabaseConfiguration.connectAsFlow(
         awaitClose()
     } finally {
         TransactionManager.closeAndUnregister(database)
+    }
+}
+
+/**
+ * Connects to a database for every new configuration, so the settings can change while queries are running.
+ *
+ * Equal configurations are skipped. The new [Database] is emitted first, and the previous one is unregistered
+ * only after the downstream has taken the new one, so no buffering operator (`flowOn`, `buffer`) may stand
+ * between this flow and `shareIn`. When the collection ends, every database is unregistered.
+ *
+ * @param mutex The lock the caller holds around each transaction. It is passed in so that the previous database
+ * is unregistered under it, after a transaction that is already running has finished.
+ * @param databaseConfig Optional configuration for the database connection.
+ * @return A [Flow] emitting the [Database] of the latest configuration.
+ */
+fun Flow<DatabaseConfiguration>.connectAsFlow(
+    mutex: Mutex,
+    databaseConfig: DatabaseConfig? = DatabaseConfig {
+        defaultMinRetryDelay = 5.seconds.inWholeMilliseconds
+        defaultMaxRetryDelay = 30.seconds.inWholeMilliseconds
+    }
+): Flow<Database> = flow {
+    val registered = ArrayDeque<Database>()
+    try {
+        distinctUntilChanged().collect { configuration ->
+            val database = configuration.connect(databaseConfig)
+            registered.add(database)
+            emit(database)
+            mutex.withLock {
+                if (registered.size > 1) TransactionManager.closeAndUnregister(registered.removeFirst())
+            }
+        }
+    } finally {
+        registered.forEach(TransactionManager::closeAndUnregister)
     }
 }
