@@ -21,7 +21,7 @@ kotlin {
     wasmJs {
         browser { testTask { enabled = false } }
         nodejs()
-        d8()
+        d8 { testTask { enabled = false } }
     }
     iosArm64()
     iosSimulatorArm64()
