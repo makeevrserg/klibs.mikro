@@ -24,6 +24,7 @@ fun DatabaseConfiguration.getUrl(): String {
         is DatabaseConfiguration.SQLite -> "jdbc:sqlite:${path}$stringArgument"
         is DatabaseConfiguration.MySql -> "jdbc:mysql://$host:$port/${name}$stringArgument"
         is DatabaseConfiguration.MariaDB -> "jdbc:mariadb://$host:$port/${name}$stringArgument"
+        is DatabaseConfiguration.PostgreSQL -> "jdbc:postgresql://$host:$port/${name}$stringArgument"
     }
 }
 
@@ -61,6 +62,14 @@ fun DatabaseConfiguration.connect(
         )
 
         is DatabaseConfiguration.MariaDB -> Database.connect(
+            url = getUrl(),
+            driver = driver,
+            user = user,
+            password = password,
+            databaseConfig = databaseConfig,
+        )
+
+        is DatabaseConfiguration.PostgreSQL -> Database.connect(
             url = getUrl(),
             driver = driver,
             user = user,

@@ -8,7 +8,7 @@ import kotlinx.serialization.Transient
  * Represents a configuration for connecting to a database.
  *
  * This sealed interface defines the structure for various types of database configurations,
- * including MySQL, H2, and SQLite. Each implementation provides specific details required
+ * including MySQL, PostgreSQL, H2, and SQLite. Each implementation provides specific details required
  * to establish a connection to the respective database.
  */
 @Serializable
@@ -104,6 +104,29 @@ sealed interface DatabaseConfiguration {
         val password: String,
         val name: String,
         override val driver: String = "org.mariadb.jdbc.Driver",
+        override val arguments: List<String> = emptyList()
+    ) : DatabaseConfiguration
+
+    /**
+     * Configuration for connecting to a PostgreSQL database.
+     *
+     * @property host The hostname or IP address of the PostgreSQL server.
+     * @property port The port number on which the PostgreSQL server is running.
+     * @property user The username for authenticating with the PostgreSQL server.
+     * @property password The password for authenticating with the PostgreSQL server.
+     * @property name The name of the database to connect to.
+     * @property driver The JDBC driver class name for PostgreSQL.
+     * @property arguments Additional arguments to be passed to the database connection URL.
+     */
+    @SerialName("PostgreSQL")
+    @Serializable
+    data class PostgreSQL(
+        val host: String,
+        val port: Int,
+        val user: String,
+        val password: String,
+        val name: String,
+        override val driver: String = "org.postgresql.Driver",
         override val arguments: List<String> = emptyList()
     ) : DatabaseConfiguration
 }
