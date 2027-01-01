@@ -1,13 +1,13 @@
 [versions]
-decompose = "3.6.2" # https://github.com/arkivanov/decompose
-exposed = "1.6.1" # https://github.com/jetbrains/exposed
+decompose = "3.7.0" # https://github.com/arkivanov/decompose
+exposed = "1.6.2" # https://github.com/jetbrains/exposed
 gradle-android = "9.5.3" # https://developer.android.com/build/releases/about-agp
-h2 = "2.5.252" # https://github.com/h2database/h2database
+h2 = "2.6.260" # https://github.com/h2database/h2database
 klibs-gradleplugin = "2.15.1" # https://github.com/makeevrserg/gradle-plugin
 klibs-rules = "0.43.1" # https://github.com/Astra-Interactive/rules-architecture
 kotlin-coroutines-core = "1.11.0" # https://github.com/Kotlin/kotlinx.coroutines
 kotlin-version = "2.5.0" # https://github.com/jetbrains/kotlin
-kotlinx-datetime = "0.8.0" # https://github.com/Kotlin/kotlinx-datetime
+kotlinx-datetime = "0.9.1" # https://github.com/Kotlin/kotlinx-datetime
 kotlinx-serialization = "1.13.0" # https://github.com/Kotlin/kotlinx.serialization
 moko-resources = "0.27.1" # https://github.com/icerockdev/moko-resources
 
